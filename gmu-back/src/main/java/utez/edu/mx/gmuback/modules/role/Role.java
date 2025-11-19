@@ -6,7 +6,7 @@ import lombok.AllArgsConstructor;
 public enum Role {
     ADMIN("ROLE_ADMIN"),
     STUDENT("ROLE_STUDENT");
-
+    @Getter
     private final String name;
 
 }
