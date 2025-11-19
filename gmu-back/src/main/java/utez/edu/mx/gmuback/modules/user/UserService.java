@@ -45,4 +45,39 @@ public class UserService {
 
         return new ResponseEntity<>(body, body.getStatus());
     }
+
+    @Transactional(rollbackFor = {SQLException.class, Exception.class})
+    public ResponseEntity<APIResponse> saveUser(UserStudentDTO dto) {
+        APIResponse body = null;
+
+    try {
+        // 1.- Generar al usuario
+        User u = new User();
+    
+        u.setRol(Role.STUDENT.getName());
+        u.setUsername(dto.getUsername);
+        u.setEmail(dto.getEmail);
+        u.setEmail(dto.getEmail());
+        u.setPassword(PasswordUtils.generateEncodedPassword(dto.getUsername(), dto.getFullName()));
+        u = userRepository.saveAndFlush(u);
+
+        // 2.- Registrar el alumno
+        Student s = new Student();
+
+    } catch (Exception ex) {
+        ex.printStackTrace();
+    }
+
+    return null;
+}
+
+private String generateMatricula() {
+    LocalDateTime now = LocalDateTime.now();
+    return now.getYear() + "gmu"
+        + now.getMonthValue() + ""
+        + now.getDayOfMonth() + "_"
+        + now.getHour() + ""
+        + now.getMinute() + ""
+        + now.getSecond();
+}
 }
