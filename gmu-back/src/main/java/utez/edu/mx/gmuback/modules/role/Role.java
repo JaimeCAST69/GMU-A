@@ -1,6 +1,7 @@
 package utez.edu.mx.gmuback.modules.role;
 
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 @AllArgsConstructor
 public enum Role {
