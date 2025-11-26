@@ -12,6 +12,7 @@ import utez.edu.mx.gmuback.utils.APIResponse;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final StudentRepository studentRepository;
 
     @Transactional(readOnly = true)
     public ResponseEntity<APIResponse> findAll() { // no usages
@@ -58,17 +59,23 @@ public class UserService {
         u.setUsername(dto.getUsername);
         u.setEmail(dto.getEmail);
         u.setEmail(dto.getEmail());
-        u.setPassword(PasswordUtils.generateEncodedPassword(dto.getUsername(), dto.getFullName()));
+        u.setPassword(PasswordUtils.generateEncodedPassword(dto.getUsername(), dto.getFullname()));
         u = userRepository.saveAndFlush(u);
 
         // 2.- Registrar el alumno
         Student s = new Student();
+        s.setMatricula(generateMatricula());
+        s.setFullname(dto.getFullname());
+        s.setUser(u);
+
+        body = new APIResponse("Operacion exitosa", HttpStatus.CREATED);
 
     } catch (Exception ex) {
         ex.printStackTrace();
+        body = new APIResponse("Operacion exitosa",true,  HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
-    return null;
+    return new ResponseEntity<>(body, body.getStatus());
 }
 
 private String generateMatricula() {
@@ -80,4 +87,49 @@ private String generateMatricula() {
         + now.getMinute() + ""
         + now.getSecond();
 }
+
+    @Transactional(rollbackFor= {SQLException.class, Exception.class})
+    public ResponseEntity<APIResponse> updateUser(){
+        APIResponse body = null;
+        User found = userRepository.findById(dto.getId()).orElse(null);
+
+        //TODO
+        try{
+            if(found != null){
+                found.setUsername(dto.getUsername()!= null ? dto.getUsername():found.getUsername());
+                found.setEmail(dto.getEmail()!= null ? dto.getEmail():found.getEmail());
+                
+                userRepository.saveAndFlush(found);
+                body = new APIResponse("Operacion Exitosa", HttpStatus.OK);
+            }else{
+                body = new APIResponse("El usuario no existe", true, HttpStatus.NOT_FOUND);
+            }   
+        }catch (Exception es){
+            ex.printStackTrace();
+            body = new APIResponse("No se pudo actualizar el usuario", true, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+        return new ResponseEntity<>(body, body.getStatus());
+    }
+
+     @Transactional(rollbackFor= {SQLException.class, Exception.class})
+    public ResponseEntity<APIResponse> removeUser(){
+        APIResponse body = null;
+        User found = userRepository.findById(dto.getId()).orElse(null);
+
+        //TODO
+        try{
+            if(found != null){
+                studentRepository.deleteById(found.getStudent().getId());
+                userRepository.deleteById(dto.getId());
+                
+                body = new APIResponse("Operacion Exitosa", HttpStatus.OK);
+            }else{
+                body = new APIResponse("El usuario no existe", true, HttpStatus.NOT_FOUND);
+            }   
+        }catch (Exception es){
+            ex.printStackTrace();
+            body = new APIResponse("No se pudo actualizar el usuario", true, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+        return new ResponseEntity<>(body, body.getStatus());
+    }
 }

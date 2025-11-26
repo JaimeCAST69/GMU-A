@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Data
 public class UserStudentDTO {
-    private String fullName;
+    private String fullame;
     private String username;
     private String email;
 }

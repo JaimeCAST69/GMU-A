@@ -23,8 +23,8 @@ public class Student {
     @Column(name = "matricula", nullable = false)
     private String matricula;
 
-    @Column(name = "full_name", nullable = false)
-    private String fullName;
+    @Column(name = "fullname", nullable = false)
+    private String fullname;
 
     @OneToOne
     @JoinColumn(name = "user_id", nullable = false, unique = true)
